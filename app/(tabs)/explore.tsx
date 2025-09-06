@@ -1,110 +1,174 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React from 'react';
+import { View, Text, ScrollView } from 'react-native';
+import { TodoProvider } from '../../src/contexts/TodoContext';
+import { useTodoOperations } from '../../src/hooks/useTodos';
+import { Card, CardContent, CardHeader } from '../../src/components/ui/Card';
 
-import { Collapsible } from '@/components/Collapsible';
-import { ExternalLink } from '@/components/ExternalLink';
-import ParallaxScrollView from '@/components/ParallaxScrollView';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
-import { IconSymbol } from '@/components/ui/IconSymbol';
+function StatsContent() {
+  const {
+    todos,
+    loading,
+    getTotalProgress,
+    getCompletedTodos,
+    getPendingTodos,
+    getTodosByPriority,
+  } = useTodoOperations();
 
-export default function TabTwoScreen() {
+  const stats = {
+    total: todos.length,
+    completed: getCompletedTodos().length,
+    pending: getPendingTodos().length,
+    totalProgress: getTotalProgress(),
+    highPriority: getTodosByPriority('high').length,
+    mediumPriority: getTodosByPriority('medium').length,
+    lowPriority: getTodosByPriority('low').length,
+  };
+
+  const totalTimeSpent = todos.reduce((total, todo) => total + (todo.timeSpent || 0), 0);
+  const totalTimeAllocated = todos.reduce((total, todo) => total + (todo.timeAllocated || 0), 0);
+
+  if (loading) {
+    return (
+      <View className="flex-1 justify-center items-center">
+        <Text className="text-gray-500">Loading stats...</Text>
+      </View>
+    );
+  }
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Explore</ThemedText>
-      </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
-      <Collapsible title="File-based routing">
-        <ThemedText>
-          This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
-        </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
-          sets up the tab navigator.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
-        <Image source={require('@/assets/images/react-logo.png')} style={{ alignSelf: 'center' }} />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Custom fonts">
-        <ThemedText>
-          Open <ThemedText type="defaultSemiBold">app/_layout.tsx</ThemedText> to see how to load{' '}
-          <ThemedText style={{ fontFamily: 'SpaceMono' }}>
-            custom fonts such as this one.
-          </ThemedText>
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/versions/latest/sdk/font">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful <ThemedText type="defaultSemiBold">react-native-reanimated</ThemedText>{' '}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
-              component provides a parallax effect for the header image.
-            </ThemedText>
-          ),
-        })}
-      </Collapsible>
-    </ParallaxScrollView>
+    <ScrollView className="flex-1 p-4" showsVerticalScrollIndicator={false}>
+      <Card className="mb-4">
+        <CardHeader>
+          <Text className="text-xl font-bold text-primary">Todo Statistics 📊</Text>
+        </CardHeader>
+        <CardContent>
+          <View className="space-y-3">
+            <View className="flex-row justify-between">
+              <Text className="text-gray-600">Total Todos:</Text>
+              <Text className="font-semibold">{stats.total}</Text>
+            </View>
+            
+            <View className="flex-row justify-between">
+              <Text className="text-gray-600">Completed:</Text>
+              <Text className="font-semibold text-success">{stats.completed}</Text>
+            </View>
+            
+            <View className="flex-row justify-between">
+              <Text className="text-gray-600">Pending:</Text>
+              <Text className="font-semibold text-warning">{stats.pending}</Text>
+            </View>
+            
+            <View className="flex-row justify-between">
+              <Text className="text-gray-600">Overall Progress:</Text>
+              <Text className="font-semibold">{stats.totalProgress.toFixed(1)}%</Text>
+            </View>
+          </View>
+
+          <View className="mt-3 h-3 bg-gray-200 rounded-full overflow-hidden">
+            <View 
+              className="h-full bg-success rounded-full"
+              style={{ width: `${stats.totalProgress}%` }}
+            />
+          </View>
+        </CardContent>
+      </Card>
+
+      <Card className="mb-4">
+        <CardHeader>
+          <Text className="text-lg font-semibold">Priority Breakdown</Text>
+        </CardHeader>
+        <CardContent>
+          <View className="space-y-2">
+            <View className="flex-row justify-between items-center">
+              <View className="flex-row items-center">
+                <View className="w-3 h-3 bg-danger rounded-full mr-2" />
+                <Text className="text-gray-600">High Priority:</Text>
+              </View>
+              <Text className="font-semibold">{stats.highPriority}</Text>
+            </View>
+            
+            <View className="flex-row justify-between items-center">
+              <View className="flex-row items-center">
+                <View className="w-3 h-3 bg-warning rounded-full mr-2" />
+                <Text className="text-gray-600">Medium Priority:</Text>
+              </View>
+              <Text className="font-semibold">{stats.mediumPriority}</Text>
+            </View>
+            
+            <View className="flex-row justify-between items-center">
+              <View className="flex-row items-center">
+                <View className="w-3 h-3 bg-success rounded-full mr-2" />
+                <Text className="text-gray-600">Low Priority:</Text>
+              </View>
+              <Text className="font-semibold">{stats.lowPriority}</Text>
+            </View>
+          </View>
+        </CardContent>
+      </Card>
+
+      <Card className="mb-4">
+        <CardHeader>
+          <Text className="text-lg font-semibold">Time Tracking</Text>
+        </CardHeader>
+        <CardContent>
+          <View className="space-y-2">
+            <View className="flex-row justify-between">
+              <Text className="text-gray-600">Total Time Spent:</Text>
+              <Text className="font-semibold">{totalTimeSpent} minutes</Text>
+            </View>
+            
+            <View className="flex-row justify-between">
+              <Text className="text-gray-600">Total Time Allocated:</Text>
+              <Text className="font-semibold">{totalTimeAllocated} minutes</Text>
+            </View>
+            
+            {totalTimeAllocated > 0 && (
+              <View className="flex-row justify-between">
+                <Text className="text-gray-600">Time Efficiency:</Text>
+                <Text className="font-semibold">
+                  {((totalTimeSpent / totalTimeAllocated) * 100).toFixed(1)}%
+                </Text>
+              </View>
+            )}
+          </View>
+        </CardContent>
+      </Card>
+
+      <Card className="mb-4">
+        <CardHeader>
+          <Text className="text-lg font-semibold">App Information</Text>
+        </CardHeader>
+        <CardContent>
+          <Text className="text-gray-600 mb-2">
+            Level Up Todo App - Phase 2 Complete! 🎉
+          </Text>
+          <Text className="text-sm text-gray-500 mb-4">
+            You now have a fully functional todo management system with:
+          </Text>
+          
+          <View className="space-y-1 mb-4">
+            <Text className="text-sm">✅ Create, edit, delete todos</Text>
+            <Text className="text-sm">✅ Subtask management</Text>
+            <Text className="text-sm">✅ Time tracking</Text>
+            <Text className="text-sm">✅ Drag & drop reordering</Text>
+            <Text className="text-sm">✅ Priority levels</Text>
+            <Text className="text-sm">✅ Progress tracking</Text>
+            <Text className="text-sm">✅ Local data persistence</Text>
+          </View>
+          
+          <Text className="text-sm text-gray-500">
+            Next: Phase 3 will add the streak calendar! 📅
+          </Text>
+        </CardContent>
+      </Card>
+    </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
-    position: 'absolute',
-  },
-  titleContainer: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-});
+export default function ExploreScreen() {
+  return (
+    <TodoProvider>
+      <StatsContent />
+    </TodoProvider>
+  );
+}
